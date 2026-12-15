@@ -13,7 +13,25 @@
       {
         "id": "q1",
         "code": "q1",
-        "label": "Dans quelle commune ou quel quartier habitez-vous ?",
+        "label": "Dans quelle zone de Thiès habitez-vous ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Thiès Est",
+          "Thiès Ouest",
+          "Thiès Nord",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "quartier",
+        "code": "quartier",
+        "label": "Dans quel quartier habitez-vous ?",
         "hint": "Ne pas noter d’adresse précise.",
         "type": "text",
         "required": true,
@@ -110,12 +128,51 @@
         "showIf": null
       },
       {
+        "id": "type-foyer",
+        "code": "type_foyer",
+        "label": "Quel type de foyer utilisez-vous ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Trois pierres",
+          "Foyer amélioré (type Jambar)",
+          "Fourneau à charbon",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
         "id": "q7",
         "code": "q7",
         "label": "Combien de fagots de bois votre ménage utilise-t-il en moyenne par semaine ?",
         "hint": "Indiquez le nombre de fagots. Estimation acceptée.",
         "type": "number",
         "required": true,
+        "personal": false,
+        "options": [],
+        "min": 0,
+        "max": 200,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "sacs-charbon",
+        "code": "sacs_charbon",
+        "label": "Combien de sacs de charbon votre ménage utilise-t-il par semaine ?",
+        "hint": "Indiquez le nombre de sacs. Estimation acceptée.",
+        "type": "number",
+        "required": false,
         "personal": false,
         "options": [],
         "min": 0,
@@ -297,12 +354,15 @@
           "Fumée",
           "Risque d’incendie ou de brûlure",
           "Aucune difficulté",
-          "Mon ménage n’utilise pas le bois-énergie",
           "Ne sait pas"
         ],
         "min": null,
         "max": null,
-        "showIf": null
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
       },
       {
         "id": "q16",
@@ -367,7 +427,7 @@
       {
         "id": "q19",
         "code": "q19",
-        "label": "Quelle mesure améliorerait le plus l’accès de votre ménage à l’énergie de cuisson ?",
+        "label": "Quelles mesures amélioreraient le plus l’accès de votre ménage à l’énergie de cuisson ?",
         "hint": "Plusieurs réponses possibles.",
         "type": "multi",
         "required": true,
