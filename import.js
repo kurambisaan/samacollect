@@ -28,7 +28,7 @@ function addButton() {
       btn.disabled = true;
       const { data, error } = await sb.from('forms').insert(row).select().single();
       if (error) throw error;
-      say(`« ${row.title} » importé : ${row.questions.length} questions`);
+      say(`« ${row.title} » importé : ${row.questions.length} question${row.questions.length > 1 ? 's' : ''}`);
       location.hash = '#/editer/' + data.id;
     } catch (e) { say('Import impossible : ' + (e.message || e)); }
     finally { btn.disabled = false; }
