@@ -16,8 +16,8 @@ test('chaque fichier local de index.html est dans la liste PRECACHE de sw.js', (
   for (const u of locaux) assert.ok(precache.includes(u), `${u} manque dans PRECACHE (sw.js)`);
 });
 
-test('les modules importés par import.js sont aussi en cache', () => {
-  const imports = [...read('import.js').matchAll(/from '\.\/([^']+)'/g)].map(m => m[1]);
+test('les modules importés par import.js et backup.js sont aussi en cache', () => {
+  const imports = ['import.js', 'backup.js'].flatMap(f => [...read(f).matchAll(/from '\.\/([^']+)'/g)].map(m => m[1]));
   for (const u of imports) assert.ok(precache.includes(u), `${u} manque dans PRECACHE (sw.js)`);
 });
 

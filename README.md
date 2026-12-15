@@ -16,6 +16,7 @@ L'application fonctionne dans un navigateur, sur ordinateur ou sur téléphone. 
 - **Partager** un questionnaire par lien, par WhatsApp ou par QR code. Les répondants n'ont pas besoin de créer de compte.
 - **Analyser** les réponses immédiatement, contrôler la qualité des fiches et **exporter en CSV** (pour R, SPSS ou Excel).
 - **Importer** un questionnaire au format JSON (bouton « Importer » dans « Mes formulaires »).
+- **Tout sauvegarder** : un seul fichier JSON avec tous ses formulaires et toutes leurs réponses, à garder sur son ordinateur (les photos ne sont pas incluses).
 - **Publier des données ouvertes** sous licence CC BY 4.0, **sans les données personnelles** (les questions marquées « personnelles » sont retirées automatiquement).
 - **YAAKOBIND?** : un détecteur de style automatique, qui fonctionne entièrement dans le navigateur.
 - **Modèle prêt à l'emploi** : questionnaire de contrôle interne des marchés publics.
@@ -33,6 +34,7 @@ L'application fonctionne dans un navigateur, sur ordinateur ou sur téléphone. 
 | `extras.js` | Confidentialité, administration, détecteur YAAKOBIND? |
 | `import.js` | Bouton « Importer » (questionnaires au format JSON) |
 | `import-rules.js` | Règles de validation d'un questionnaire importé |
+| `backup.js`, `backup-core.js` | Bouton « Tout sauvegarder » |
 | `demo.js` | Mode démonstration : base de données simulée dans le navigateur |
 | `config.js` | Adresse et clé publique de la base Supabase |
 | `supabase/schema.sql` | Tables, règles de sécurité RLS et fonctions de la base |
@@ -177,7 +179,8 @@ SamaCollect peut collecter des données personnelles (réponses, photos, positio
 - [ ] Découper `app.js` en petits modules
 - [x] Tests automatiques de l'import JSON et du cache hors ligne
 - [ ] Tests de la synchronisation hors ligne et des règles de questionnaire
-- [ ] Mettre en place des sauvegardes automatiques de la base
+- [x] Bouton « Tout sauvegarder » pour chaque chercheur
+- [ ] Sauvegarde automatique de toute la base (offre payante Supabase ou export programmé)
 
 ---
 
