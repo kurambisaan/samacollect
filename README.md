@@ -38,6 +38,8 @@ L'application fonctionne dans un navigateur, sur ordinateur ou sur téléphone. 
 | `demo.js` | Mode démonstration : base de données simulée dans le navigateur |
 | `config.js` | Adresse et clé publique de la base Supabase |
 | `supabase/schema.sql` | Tables, règles de sécurité RLS et fonctions de la base |
+| `modeles/` | Questionnaires modèles prêts à importer |
+| `.github/agents/assistant-enquete.agent.md` | Agent Copilot « Assistant enquête » |
 | `tests/` | Tests automatiques |
 | `.github/workflows/tests.yml` | Lance les tests sur GitHub à chaque modification |
 | `sw.js` | Service worker : fonctionnement hors ligne |
@@ -142,6 +144,12 @@ L'application bascule alors automatiquement en mode démo. Vous pouvez :
 **Pour tout effacer** : videz les données du site dans le navigateur (Paramètres → Confidentialité → Données des sites).
 
 C'est le mode idéal pour les **formations** et les **présentations**.
+
+---
+
+## Créer un questionnaire avec l'Assistant enquête
+
+Le dépôt contient un agent GitHub Copilot, **assistant-enquete**. Sur https://github.com/copilot/agents, choisissez le dépôt `samacollect`, puis l'agent **assistant-enquete** dans la liste, et décrivez votre enquête. L'agent rédige le questionnaire dans `modeles/`, le vérifie avec les tests et ouvre une pull request. Il ne fait que préparer des fichiers : l'application elle-même n'utilise aucune IA.
 
 ---
 
