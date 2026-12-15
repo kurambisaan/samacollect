@@ -1,0 +1,463 @@
+{
+  "samacollect": 1,
+  "form": {
+    "title": "Usage du bois-énergie par les ménages de Thiès",
+    "description": "Cette enquête étudie l’utilisation du bois-énergie et les habitudes énergétiques des ménages de Thiès. Durée : environ 10 minutes. La participation est volontaire et les réponses resteront confidentielles ; elles seront utilisées uniquement à des fins de recherche. L’enquêteur recueille le consentement oral du répondant avant de commencer.",
+    "discipline": "Énergie et environnement",
+    "region": "Thiès",
+    "institution": "",
+    "settings": {
+      "askEnumerator": true
+    },
+    "questions": [
+      {
+        "id": "q1",
+        "code": "q1",
+        "label": "Dans quelle zone de Thiès habitez-vous ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Thiès Est",
+          "Thiès Ouest",
+          "Thiès Nord",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "quartier",
+        "code": "quartier",
+        "label": "Dans quel quartier habitez-vous ?",
+        "hint": "Ne pas noter d’adresse précise.",
+        "type": "text",
+        "required": true,
+        "personal": false,
+        "options": [],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q2",
+        "code": "q2",
+        "label": "Dans quelle tranche d’âge vous situez-vous ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "18 à 24 ans",
+          "25 à 34 ans",
+          "35 à 44 ans",
+          "45 à 54 ans",
+          "55 ans ou plus",
+          "Préfère ne pas répondre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q3",
+        "code": "q3",
+        "label": "Quel est votre sexe ?",
+        "hint": "",
+        "type": "single",
+        "required": false,
+        "personal": false,
+        "options": [
+          "Femme",
+          "Homme",
+          "Autre",
+          "Préfère ne pas répondre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q4",
+        "code": "q4",
+        "label": "Combien de personnes vivent habituellement dans votre ménage ?",
+        "hint": "Comptez les personnes qui partagent généralement les repas du ménage.",
+        "type": "number",
+        "required": true,
+        "personal": false,
+        "options": [],
+        "min": 1,
+        "max": 50,
+        "showIf": null
+      },
+      {
+        "id": "q5",
+        "code": "q5",
+        "label": "Quelle est la principale activité du chef ou de la cheffe de ménage ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Salariat",
+          "Commerce",
+          "Artisanat",
+          "Agriculture ou élevage",
+          "Travail domestique",
+          "Sans emploi",
+          "Autre",
+          "Ne sait pas"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q6",
+        "code": "q6",
+        "label": "Votre ménage utilise-t-il du bois-énergie ?",
+        "hint": "Le bois-énergie comprend le bois, le charbon de bois et les résidus agricoles utilisés comme combustible.",
+        "type": "yesno",
+        "required": true,
+        "personal": false,
+        "options": [],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "type-foyer",
+        "code": "type_foyer",
+        "label": "Quel type de foyer utilisez-vous ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Trois pierres",
+          "Foyer amélioré (type Jambar)",
+          "Fourneau à charbon",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q7",
+        "code": "q7",
+        "label": "Combien de fagots de bois votre ménage utilise-t-il en moyenne par semaine ?",
+        "hint": "Indiquez le nombre de fagots. Estimation acceptée.",
+        "type": "number",
+        "required": true,
+        "personal": false,
+        "options": [],
+        "min": 0,
+        "max": 200,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "sacs-charbon",
+        "code": "sacs_charbon",
+        "label": "Combien de sacs de charbon votre ménage utilise-t-il par semaine ?",
+        "hint": "Indiquez le nombre de sacs. Estimation acceptée.",
+        "type": "number",
+        "required": false,
+        "personal": false,
+        "options": [],
+        "min": 0,
+        "max": 200,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q8",
+        "code": "q8",
+        "label": "À quelle fréquence votre ménage utilise-t-il le bois-énergie ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Tous les jours",
+          "Plusieurs fois par semaine",
+          "Une fois par semaine",
+          "Moins d’une fois par semaine"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q9",
+        "code": "q9",
+        "label": "À quelles fins votre ménage utilise-t-il le bois-énergie ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Cuisson des repas",
+          "Chauffer l’eau",
+          "Chauffage des pièces",
+          "Activité commerciale",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q10",
+        "code": "q10",
+        "label": "Quelle est la principale source d’approvisionnement de votre ménage en bois-énergie ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Marché",
+          "Dépôt ou charbonnier",
+          "Revendeur itinérant",
+          "Ramassage en brousse",
+          "Production familiale",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q11",
+        "code": "q11",
+        "label": "Quels types de bois-énergie votre ménage utilise-t-il ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Bois de chauffe",
+          "Charbon de bois",
+          "Résidus agricoles (tiges de mil, coques d'arachide)",
+          "Déchets de bois",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q12",
+        "code": "q12",
+        "label": "Qui se charge généralement de l’achat ou du ramassage du bois-énergie ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Un homme adulte",
+          "Une femme adulte",
+          "Un enfant ou jeune (moins de 18 ans)",
+          "Plusieurs membres du ménage",
+          "Une personne extérieure",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q13",
+        "code": "q13",
+        "label": "Combien votre ménage dépense-t-il en moyenne pour le bois-énergie par semaine ?",
+        "hint": "Indiquez le montant en FCFA. Estimation acceptée.",
+        "type": "number",
+        "required": false,
+        "personal": false,
+        "options": [],
+        "min": 0,
+        "max": 1000000,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q14",
+        "code": "q14",
+        "label": "Depuis combien de temps votre ménage utilise-t-il le bois-énergie ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Moins d’un an",
+          "1 à 3 ans",
+          "4 à 10 ans",
+          "Plus de 10 ans",
+          "Ne sait pas"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q15",
+        "code": "q15",
+        "label": "Quelles difficultés, le cas échéant, votre ménage associe-t-il à l’approvisionnement ou à l’utilisation du bois-énergie ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Prix élevé",
+          "Approvisionnement difficile",
+          "Temps nécessaire au ramassage",
+          "Fumée",
+          "Risque d’incendie ou de brûlure",
+          "Aucune difficulté",
+          "Ne sait pas"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": {
+          "q": "q6",
+          "op": "eq",
+          "value": "Oui"
+        }
+      },
+      {
+        "id": "q16",
+        "code": "q16",
+        "label": "Quelles autres sources d’énergie votre ménage utilise-t-il ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Gaz",
+          "Électricité",
+          "Pétrole ou kérosène",
+          "Solaire",
+          "Autre",
+          "Aucune autre source"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q17",
+        "code": "q17",
+        "label": "Quels éléments influencent le choix des sources d’énergie de votre ménage ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Le coût",
+          "La disponibilité",
+          "Les habitudes du ménage",
+          "Le type de repas préparés",
+          "Les équipements déjà disponibles",
+          "La rapidité d’utilisation",
+          "Autre",
+          "Ne sait pas"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q18",
+        "code": "q18",
+        "label": "Si une énergie plus propre et abordable était disponible, votre ménage envisagerait-il de l’utiliser ou d’en augmenter l’usage ?",
+        "hint": "",
+        "type": "single",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Oui",
+          "Non",
+          "Peut-être",
+          "Ne sait pas"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q19",
+        "code": "q19",
+        "label": "Quelles mesures amélioreraient le plus l’accès de votre ménage à l’énergie de cuisson ?",
+        "hint": "Plusieurs réponses possibles.",
+        "type": "multi",
+        "required": true,
+        "personal": false,
+        "options": [
+          "Réduire le coût du bois-énergie",
+          "Faciliter l’accès au gaz",
+          "Rendre les foyers améliorés plus accessibles",
+          "Développer d’autres sources d’énergie propres",
+          "Reboiser les zones de collecte",
+          "Mieux informer sur les alternatives",
+          "Autre"
+        ],
+        "min": null,
+        "max": null,
+        "showIf": null
+      },
+      {
+        "id": "q20",
+        "code": "q20",
+        "label": "Avez-vous un commentaire ou une suggestion sur l’usage du bois-énergie par les ménages de Thiès ?",
+        "hint": "",
+        "type": "long",
+        "required": false,
+        "personal": false,
+        "options": [],
+        "min": null,
+        "max": null,
+        "showIf": null
+      }
+    ]
+  }
+}
