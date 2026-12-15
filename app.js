@@ -875,7 +875,11 @@ async function z() {
   const e = ++R;
   O(), window.scrollTo(0, 0);
   const t = location.hash || "#/";
-  if (/access_token|error_description|type=recovery/.test(t)) o.innerHTML = '<div class="empty">Connexion en cours…</div>';
+  if (/error_description=/.test(t)) {
+    const q = new URLSearchParams(t.replace(/^#\/?/, "")),
+      expire = /expired|invalid/i.test((q.get("error_code") || "") + " " + (q.get("error_description") || ""));
+    o.innerHTML = `<div class="card" style="max-width:440px;margin:20px auto"><h2>${expire ? "Lien expiré" : "Connexion impossible"}</h2><p>${expire ? "Ce lien a expiré ou a déjà été utilisé. Seul le dernier e-mail reçu est valable, une seule fois." : l(q.get("error_description") || "Erreur inconnue")}</p><a class="btn p big" href="#/connexion" style="display:block;text-align:center">Redemander un lien</a></div>`
+  } else if (/access_token|type=recovery/.test(t)) o.innerHTML = '<div class="empty">Connexion en cours…</div>';
   else {
     for (const [n, s] of P) {
       const a = t.match(n);
