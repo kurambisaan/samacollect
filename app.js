@@ -1,6 +1,7 @@
 import { createQueue, syncList } from './queue-core.js?v1';
 import { stats as K, outlierTest as le, trigrams as ie, jaccard as re, distanceMeters as oe, detectStyle as ae, WORD as se } from './analyse-core.js?v1';
 import { escapeHtml as l, randomId as p, isEmpty as h, safeName as y, TYPE_LABELS as x, PERSONAL_BY_DEFAULT as w, hasOptions as q, FIXED_CHOICES as M, CONDITION_LABELS as L, choicesOf as k, nextCode as S, newQuestion as C, isVisible as E } from './questions-core.js?v1';
+import { toCsv as W, dictionaryCsv, toJson, toGeoJson, displayValue as V, photoPath as G } from './export-core.js?v1';
 const e = window.SAMA_CONFIG || {},
   t = !(!e.supabaseUrl || !e.supabaseAnonKey),
   {
@@ -899,8 +900,6 @@ function J(e, t, n) {
     errors: a
   }
 }
-const V = e => Array.isArray(e) ? e.join(", ") : null == e ? "" : "object" == typeof e && "lat" in e ? `${e.lat}, ${e.lon}` : String(e),
-  G = e => "string" == typeof e && e.startsWith("photo:") ? e.slice(6) : "";
 
 function Q(e, t, n) {
   if (!n.length) return void(e.innerHTML = `<div class="card empty">Aucune réponse pour l’instant.<br><a href="#/resultats/${t.id}/partager">Partage ton formulaire</a> pour commencer la collecte.</div>`);
@@ -924,26 +923,6 @@ function Q(e, t, n) {
   }(e)
 }
 
-function W(e, t, {
-  useCodes: n,
-  withEnum: s
-}) {
-  const a = e => (e = String(e ?? ""), /[";\n\r]/.test(e) ? '"' + e.replace(/"/g, '""') + '"' : e),
-    i = {
-      lat: "latitude",
-      lon: "longitude",
-      acc: "précision m"
-    },
-    r = e.flatMap(e => "gps" === e.type ? ["lat", "lon", "acc"].map(t => [t, e]) : [
-      [null, e]
-    ]);
-  return "\ufeff" + [
-    ["id", "date", ...s ? ["enqueteur"] : [], ...r.map(([e, t]) => e ? n ? `${t.code}_${e}` : `${t.label} (${i[e]})` : n ? t.code : t.label)], ...t.map(e => [e.id, new Date(e.client_created_at || e.created_at).toISOString(), ...s ? [e.enumerator || ""] : [], ...r.map(([t, n]) => {
-      const s = e.answers?.[n.id];
-      return t ? s && null != s[t] ? String(s[t]).replace(".", ",") : "" : Array.isArray(s) ? s.join(" | ") : "number" == typeof s ? String(s).replace(".", ",") : G(s) || (s ?? "")
-    })])
-  ].map(e => e.map(a).join(";")).join("\r\n")
-}
 
 function Y(e, t, n, s) {
   const a = y(t.title);
@@ -958,49 +937,7 @@ function Y(e, t, n, s) {
     })), "codes" === i && b(a + "_codes.csv", W(t.questions, n, {
       ...r,
       useCodes: !0
-    })), "dict" === i && b(a + "_dictionnaire.csv", function(e) {
-      const t = e => (e = String(e ?? ""), /[";\n\r]/.test(e) ? '"' + e.replace(/"/g, '""') + '"' : e);
-      return "\ufeff" + [
-        ["code", "intitule", "type", "modalites", "obligatoire", "condition_affichage"], ...e.map(t => {
-          const n = e.find(e => e.id === t.showIf?.q);
-          return [t.code, t.label, x[t.type], k(t).join(" | "), t.required ? "oui" : "non", n ? `${n.code} ${L[t.showIf.op]}${"answered"===t.showIf.op?"":" "+t.showIf.value}` : ""]
-        })
-      ].map(e => e.map(t).join(";")).join("\r\n")
-    }(t.questions)), "json" === i && b(a + ".json", function(e, t) {
-      return JSON.stringify(t.map(t => {
-        const n = {
-          id: t.id,
-          date: t.client_created_at || t.created_at
-        };
-        return e.forEach(e => n[e.code] = t.answers?.[e.id] ?? null), n
-      }), null, 2)
-    }(t.questions, n), "application/json"), "geo" === i && b(a + ".geojson", function(e, t) {
-      const n = e.find(e => "gps" === e.type);
-      return JSON.stringify({
-        type: "FeatureCollection",
-        features: t.filter(e => "number" == typeof e.answers?.[n.id]?.lat).map(t => {
-          const s = t.answers[n.id],
-            a = {
-              id: t.id,
-              date: t.client_created_at || t.created_at,
-              precision_m: s.acc
-            };
-          return e.forEach(e => {
-            if ("gps" !== e.type && "photo" !== e.type) {
-              const n = t.answers?.[e.id];
-              a[e.code] = Array.isArray(n) ? n.join(" | ") : n ?? null
-            }
-          }), {
-            type: "Feature",
-            geometry: {
-              type: "Point",
-              coordinates: [s.lon, s.lat]
-            },
-            properties: a
-          }
-        })
-      }, null, 1)
-    }(t.questions, n), "application/geo+json")
+    })), "dict" === i && b(a + "_dictionnaire.csv", dictionaryCsv(t.questions)), "json" === i && b(a + ".json", toJson(t.questions, n), "application/json"), "geo" === i && b(a + ".geojson", toGeoJson(t.questions, n), "application/geo+json")
   })
 }
 
