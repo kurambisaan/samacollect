@@ -109,3 +109,16 @@ test('revue : la régularité des phrases n’est jugée qu’à partir de 5 phr
   const quatre = 'Le bois coûte vraiment très cher au grand marché central de Thiès cette année. '.repeat(4);
   assert.ok(!detectStyle(quatre).signals.some(s => s.includes('régulière')));
 });
+
+test('corpus : les phrases longues des rapports humains ne sont plus pénalisées', () => {
+  const rapport = "Au cours de la mission effectuée du 5 au 9 novembre 2012 dans la région de Kédougou, la délégation de la DEEG a rencontré les autorités administratives, les partenaires du programme conjoint et les groupements de femmes de Bandafassi, de Fongolimbi et de Salémata, afin de faire le point sur l'exécution des activités prévues dans le plan de travail annuel et sur les difficultés rencontrées par les bénéficiaires.";
+  const r = detectStyle(rapport);
+  assert.ok(!r.signals.some(s => s.includes('longues')));
+  assert.ok(r.score < 20, `score ${r.score}`);
+});
+
+test('corpus : la densité de vocabulaire fréquent chez les IA est signalée', () => {
+  const r = detectStyle(GENERE);
+  assert.ok(r.signals.some(s => s.startsWith('vocabulaire fréquent chez les IA')));
+  assert.ok(!detectStyle(ELEVE).signals.some(s => s.startsWith('vocabulaire fréquent')), 'pas chez l’élève');
+});

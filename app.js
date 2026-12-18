@@ -1,8 +1,8 @@
 import { createQueue, syncList } from './queue-core.js?v1';
-import { stats as K, outlierTest as le, trigrams as ie, jaccard as re, distanceMeters as oe, detectStyle as ae, WORD as se } from './analyse-core.js?v2';
+import { stats as K, outlierTest as le, trigrams as ie, jaccard as re, distanceMeters as oe, detectStyle as ae, WORD as se } from './analyse-core.js?v3';
 import { escapeHtml as l, randomId as p, isEmpty as h, safeName as y, TYPE_LABELS as x, PERSONAL_BY_DEFAULT as w, hasOptions as q, FIXED_CHOICES as M, CONDITION_LABELS as L, choicesOf as k, nextCode as S, newQuestion as C, isVisible as E } from './questions-core.js?v1';
 import { toCsv as W, dictionaryCsv, toJson, toGeoJson, displayValue as V, photoPath as G } from './export-core.js?v1';
-import { scoreFiches } from './quality-core.js?v1';
+import { scoreFiches } from './quality-core.js?v2';
 const e = window.SAMA_CONFIG || {},
   t = !(!e.supabaseUrl || !e.supabaseAnonKey),
   {

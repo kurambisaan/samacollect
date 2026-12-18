@@ -1,5 +1,5 @@
 // SamaCollect — pages complémentaires : confidentialité et tableau de bord administrateur
-import { detectStyle, WORD } from './analyse-core.js?v2';
+import { detectStyle, WORD } from './analyse-core.js?v3';
 const CFG = window.SAMA_CONFIG || {};
 const CONTACT = 'kurambisaan@gmail.com'; // adresse de contact à afficher sur la page de confidentialité (laisser vide pour la masquer)
 const { createClient } = CFG.supabaseUrl
