@@ -1,0 +1,76 @@
+// Tests des calculs d'analyse (analyse-core.js) : statistiques, valeurs aberrantes,
+// contrôle qualité (textes copiés, GPS) et détecteur YAAKOBIND?.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { stats, outlierTest, trigrams, jaccard, distanceMeters, detectStyle } from '../analyse-core.js';
+
+const proche = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} ≠ ${b}`);
+
+test('statistiques descriptives : moyenne, médiane, quartiles, écart-type', () => {
+  const r = stats([4, 1, 3, 2, 5]);
+  assert.equal(r.n, 5);
+  assert.equal(r.sum, 15);
+  assert.equal(r.mean, 3);
+  assert.equal(r.med, 3);
+  assert.equal(r.q1, 2);
+  assert.equal(r.q3, 4);
+  assert.equal(r.min, 1);
+  assert.equal(r.max, 5);
+  proche(r.sd, Math.sqrt(2.5)); // écart-type d'échantillon (n − 1)
+  assert.equal(stats([2, 4]).med, 3, 'médiane d’un nombre pair de valeurs');
+  assert.equal(stats([7]).sd, 0);
+});
+
+test('les données d’origine ne sont pas modifiées par le tri', () => {
+  const d = [3, 1, 2];
+  stats(d);
+  assert.deepEqual(d, [3, 1, 2]);
+});
+
+test('valeur aberrante : 80 fagots par semaine parmi des ménages à 5-12', () => {
+  const fagots = [5, 7, 6, 8, 10, 12, 7, 80];
+  const estAberrante = outlierTest(fagots);
+  assert.equal(estAberrante(80), true);
+  assert.equal(estAberrante(8), false);
+  assert.equal(outlierTest([1, 2, 99])(99), false, 'moins de 6 valeurs : pas de jugement');
+  assert.equal(outlierTest([5, 5, 5, 5, 5, 5])(9), false, 'aucune dispersion : pas de jugement');
+});
+
+test('textes copiés-collés entre fiches : similarité des suites de 3 mots', () => {
+  const a = trigrams('Le bois coûte de plus en plus cher au marché de Thiès');
+  const b = trigrams('le bois coûte de plus en plus cher au marché de Thiès !');
+  const c = trigrams('Nous utilisons surtout le gaz pour la cuisine du soir');
+  assert.equal(jaccard(a, b), 1);
+  assert.equal(jaccard(a, c), 0);
+  assert.equal(jaccard(a, new Set()), 0);
+});
+
+test('distance GPS entre deux fiches (Thiès – Mbour à vol d’oiseau ≈ 41 km)', () => {
+  const thies = { lat: 14.7910, lon: -16.9359 }, mbour = { lat: 14.4198, lon: -16.9631 };
+  const d = distanceMeters(thies, mbour);
+  assert.ok(d > 40000 && d < 45000, `distance obtenue : ${Math.round(d)} m`);
+  assert.equal(distanceMeters(thies, thies), 0);
+});
+
+test('YAAKOBIND? : un texte court n’est jamais jugé', () => {
+  const r = detectStyle('En conclusion, il est important de noter que le bois est cher.');
+  assert.equal(r.score, 0);
+  assert.ok(r.words < 30);
+});
+
+test('YAAKOBIND? : formules types et listes font monter l’indice, un témoignage spontané non', () => {
+  const genere = [
+    'En conclusion, il est important de noter que le bois-énergie joue un rôle crucial dans les ménages.',
+    'Par ailleurs, il convient de noter que cette ressource constitue un enjeu majeur pour la région.',
+    'En outre, force est de constater que les politiques publiques contribue à favoriser la transition.',
+    'Néanmoins, il est essentiel de renforcer les capacités des acteurs locaux de manière durable.',
+  ].join(' ');
+  const temoignage = 'moi je prends le bois chez le vendeur à côté, des fois c\'est cher, des fois non. '
+    + 'quand il pleut on trouve pas. mon mari ramène du charbon le vendredi, ça dure trois jours à peu près, '
+    + 'après on se débrouille avec ce qui reste, et le gaz on en a pas toujours';
+  const g = detectStyle(genere), t = detectStyle(temoignage);
+  assert.ok(g.words >= 30 && t.words >= 30);
+  assert.ok(g.score > t.score, `généré ${g.score} / témoignage ${t.score}`);
+  assert.ok(g.signals.some(s => s.startsWith('connecteurs')));
+  assert.ok(g.score <= 100);
+});
