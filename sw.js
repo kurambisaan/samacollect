@@ -1,8 +1,8 @@
 // SamaCollect — service worker (fonctionnement hors ligne)
-const CACHE = "samacollect-v15";
+const CACHE = "samacollect-v16";
 // Fichiers chargés par index.html, avec exactement les mêmes adresses (?v inclus)
 const PRECACHE = [
-  "./", "./index.html", "./config.js", "./app.js?v14", "./quality-core.js?v1", "./export-core.js?v1", "./queue-core.js?v1", "./analyse-core.js?v1", "./questions-core.js?v1", "./import.js?v3", "./import-rules.js?v1", "./backup.js?v1", "./backup-core.js?v1", "./extras.js?v3",
+  "./", "./index.html", "./config.js", "./app.js?v15", "./quality-core.js?v1", "./export-core.js?v1", "./queue-core.js?v1", "./analyse-core.js?v2", "./questions-core.js?v1", "./import.js?v3", "./import-rules.js?v1", "./backup.js?v1", "./backup-core.js?v1", "./extras.js?v4",
   "./styles.css?v4", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"
 ];
 const CDN = ["cdn.jsdelivr.net", "unpkg.com", "esm.sh", "fonts.googleapis.com", "fonts.gstatic.com"];
