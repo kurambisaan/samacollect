@@ -71,6 +71,41 @@ test('YAAKOBIND? : formules types et listes font monter l’indice, un témoigna
   const g = detectStyle(genere), t = detectStyle(temoignage);
   assert.ok(g.words >= 30 && t.words >= 30);
   assert.ok(g.score > t.score, `généré ${g.score} / témoignage ${t.score}`);
-  assert.ok(g.signals.some(s => s.startsWith('connecteurs')));
+  assert.ok(g.signals.some(s => s.startsWith('formules')));
   assert.ok(g.score <= 100);
+});
+
+// Cas relevés lors de la revue du détecteur (décembre 2026).
+const ELEVE = "Tout d'abord, la déforestation touche fortement la région de Thiès. Les ménages coupent du bois pour cuisiner. Par ailleurs, les charbonniers viennent de loin pour vendre leur production en ville. Néanmoins, certaines familles commencent à utiliser le gaz butane. En outre, l'État a lancé des programmes de reboisement dans plusieurs communes. En conclusion, le problème du bois-énergie reste entier.";
+const ORAL = "nous en sommes là depuis des années. le bois on l'achète au marché, des fois on le ramasse en brousse avec les enfants. le gaz c'est cher, la bouteille de six kilos a augmenté. ma voisine elle a un foyer jambar, moi j'ai pas encore les moyens, inch'allah l'année prochaine";
+const WORD_DOC = "La commune de Fandène – située à l'est de Thiès – compte une vingtaine de villages. Les femmes y parcourent souvent plusieurs kilomètres pour trouver du bois mort. Selon le chef de village, la situation s'est aggravée depuis 2015. Les arbres se font rares autour des habitations et il faut désormais aller jusqu'à la forêt classée.";
+const GENERE = "Le bois-énergie joue un rôle crucial dans la vie quotidienne des ménages de Thiès. Il est important de noter que cette ressource constitue un enjeu majeur pour la durabilité environnementale. Par ailleurs, la raréfaction des ressources forestières contribue à fragiliser les équilibres écologiques. En outre, il convient de noter que les politiques publiques doivent favoriser la transition énergétique. En somme, une approche intégrée s'avère essentielle.";
+
+test('revue : une copie d’élève avec les connecteurs appris en classe reste « style humain » (< 35)', () => {
+  const r = detectStyle(ELEVE);
+  assert.ok(r.score < 35, `score ${r.score} : ${r.signals}`);
+  assert.ok(r.signals.some(s => s.startsWith('connecteurs scolaires')), 'les connecteurs sont signalés, mais pèsent peu');
+});
+
+test('revue : un texte généré typique reste « fortement automatique » (≥ 60)', () => {
+  const r = detectStyle(GENERE);
+  assert.ok(r.score >= 60, `score ${r.score}`);
+  assert.ok(detectStyle(GENERE).score > detectStyle(ELEVE).score + 30);
+});
+
+test('revue : « nous en sommes » n’est pas la formule « en somme »', () => {
+  const r = detectStyle(ORAL);
+  assert.ok(!r.signals.join(' ').includes('en somme'), r.signals.join(' ; '));
+  assert.ok(r.score < 20);
+});
+
+test('revue : le tiret « – » ajouté par Word n’est pas pénalisé, le tiret cadratin « — » oui', () => {
+  assert.ok(!detectStyle(WORD_DOC).signals.some(s => s.startsWith('tirets')));
+  assert.ok(detectStyle(WORD_DOC.replace(/–/g, '—')).signals.some(s => s.startsWith('tirets')));
+  assert.ok(detectStyle(WORD_DOC).score < 20);
+});
+
+test('revue : la régularité des phrases n’est jugée qu’à partir de 5 phrases', () => {
+  const quatre = 'Le bois coûte vraiment très cher au grand marché central de Thiès cette année. '.repeat(4);
+  assert.ok(!detectStyle(quatre).signals.some(s => s.includes('régulière')));
 });

@@ -1,4 +1,5 @@
 // SamaCollect — pages complémentaires : confidentialité et tableau de bord administrateur
+import { detectStyle, WORD } from './analyse-core.js?v2';
 const CFG = window.SAMA_CONFIG || {};
 const CONTACT = 'kurambisaan@gmail.com'; // adresse de contact à afficher sur la page de confidentialité (laisser vide pour la masquer)
 const { createClient } = CFG.supabaseUrl
@@ -77,33 +78,8 @@ async function admin() {
 
 
 // ---------- Détecteur IA : verdict adapté aux textes longs (mémoires, rapports) ----------
-const STYLE_MARKERS = ['il est important de noter', 'il convient de noter', 'il est essentiel', 'en conclusion', 'en somme', 'en résumé', 'en définitive',
-  'joue un rôle crucial', 'joue un rôle clé', 'rôle essentiel', 'un enjeu majeur', 'force est de constater', 'dans un monde', 'à l’ère', "à l'ère",
-  'par ailleurs', 'en outre', 'de plus,', 'tout d’abord', "tout d'abord", 'ainsi,', 'néanmoins', 'il est crucial', 'permet de favoriser', 'contribue à',
-  'furthermore', 'moreover', 'in conclusion', 'it is important to note', 'plays a crucial role', 'delve', 'additionally', 'overall,', 'in summary'];
-const WORD_RE = /[\p{L}’'-]+/gu;
-function textSignals(t) {
-  const s = String(t || '').trim(), low = s.toLowerCase();
-  const words = low.match(WORD_RE) || [];
-  const sentences = s.split(/(?<=[.!?…])\s+/).filter(x => (x.match(WORD_RE) || []).length > 0);
-  const lens = sentences.map(x => (x.match(WORD_RE) || []).length);
-  const mean = lens.reduce((a, b) => a + b, 0) / (lens.length || 1);
-  const cv = lens.length >= 3 ? Math.sqrt(lens.reduce((a, b) => a + (b - mean) ** 2, 0) / lens.length) / (mean || 1) : null;
-  const markers = STYLE_MARKERS.filter(m => low.includes(m));
-  const ttr = words.length ? new Set(words).size / words.length : 0;
-  const signals = []; let score = 0;
-  const add = (pts, label) => { score += pts; signals.push(label); };
-  if (words.length >= 30) {
-    if (markers.length) add(Math.min(36, markers.length * 12), `connecteurs et formules types : ${markers.slice(0, 4).join(', ')}`);
-    if (cv !== null && cv < 0.35) add(18, 'phrases de longueur très régulière');
-    if (mean > 22) add(10, 'phrases longues et denses');
-    if (/[—–]/.test(s)) add(8, 'tirets longs');
-    if (/^\s*([-•*]|\d+[.)])\s/m.test(s)) add(10, 'mise en forme en liste');
-    if (/^[A-ZÀ-Ý«"]/.test(s) && /[.!?…»"]$/.test(s) && !/\s[,.;:!?](?!\s)|[a-zà-ÿ]\.[a-zà-ÿ]/.test(s)) add(8, 'typographie impeccable');
-    if (words.length >= 80 && ttr > 0.62) add(10, 'vocabulaire très varié');
-  }
-  return { score: Math.min(100, score), signals, words: words.length, sentences: sentences.length, mean, ttr };
-}
+// Le calcul de l'indice est partagé avec le contrôle qualité : voir analyse-core.js (detectStyle).
+const textSignals = detectStyle, WORD_RE = WORD;
 
 function blocksOf(text) {
   let paras = text.split(/\n\s*\n/).map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(p => (p.match(WORD_RE) || []).length >= 30);
@@ -137,7 +113,7 @@ function renderVerify(text) {
   const kpi = (l, v) => `<div class="kpi"><span class="muted">${l}</span><b>${v}</b></div>`;
   box.innerHTML = `<div class="kpis">
       ${a.long ? kpi('Paragraphes signalés', `${a.flagged.length} / ${a.paras.length} (${a.part} %)`) : kpi('Indice de style automatique', `${a.all.score} / 100`)}
-      ${kpi('Seuil de tolérance', '20 %')}
+      ${a.long ? kpi('Seuil de tolérance', '20 % des paragraphes') : ''}
       ${a.long ? kpi('Indice moyen par paragraphe', `${a.mean} / 100`) : kpi('Paragraphes concernés', a.paras.length ? a.part + ' %' : '–')}
       <div class="kpi"><span class="muted">Verdict</span><b style="font-size:15px"><span class="chip ${a.verdict[1]}">${a.verdict[0]}</span></b></div></div>
     ${a.dups.length ? `<div class="note"><b>Paragraphes en double :</b> ${a.dups.map(([x, y]) => `§ ${x} et § ${y}`).join(' ; ')}. Le même texte apparaît plusieurs fois dans le document.</div>` : ''}
@@ -147,7 +123,7 @@ function renderVerify(text) {
     ${a.flagged.length ? `<div class="card"><h3>${a.long ? 'Paragraphes à relire' : 'Analyse par paragraphe'} (${a.flagged.length})</h3>${a.flagged.sort((x, y) => y.r.score - x.r.score).map(x => `<div class="q"><div class="row"><b>§ ${x.i}</b><span class="chip ${x.r.score >= 60 ? 'd' : 'w'}">${x.r.score}/100</span></div>
       <p class="small muted" style="margin:6px 0">${esc(x.r.signals.join(' ; '))}</p><p class="small" style="margin:0">${esc(x.p.slice(0, 320))}${x.p.length > 320 ? '…' : ''}</p></div>`).join('')}</div>`
       : `<div class="ok">Aucun paragraphe ne présente de style automatique marqué.</div>`}
-    <p class="muted small">L’indice mesure des marqueurs de style ; il oriente l’examen et se complète par un échange avec l’auteur.</p>`;
+    <div class="note"><b>Un indice, pas une preuve.</b> Le détecteur repère des marqueurs de style. Un élève peut écrire de façon très régulière, et un texte généré puis reformulé peut passer inaperçu. Ne sanctionne jamais sur ce seul score : utilise-le pour orienter un échange avec l’auteur (brouillons, questions sur le contenu).</div>`;
 }
 document.addEventListener('click', e => {
   if (location.hash !== '#/verifier' || e.target.id !== 'vgo') return;

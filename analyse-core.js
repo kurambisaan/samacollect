@@ -29,25 +29,37 @@ export function stats(e) {
   }
 }
 
-export const AI_PHRASES = ["il est important de noter", "il convient de noter", "il est essentiel", "en conclusion", "en somme", "en résumé", "en définitive", "joue un rôle crucial", "joue un rôle clé", "rôle essentiel", "un enjeu majeur", "force est de constater", "dans un monde", "à l’ère", "à l'ère", "par ailleurs", "en outre", "de plus,", "tout d’abord", "tout d'abord", "ainsi,", "néanmoins", "il est crucial", "permet de favoriser", "contribue à", "furthermore", "moreover", "in conclusion", "it is important to note", "plays a crucial role", "delve", "additionally", "overall,", "in summary"],
+// Formules typiques des textes générés par IA : elles pèsent lourd.
+export const AI_PHRASES = ["il est important de noter", "il convient de noter", "il est essentiel de", "il est crucial de", "joue un rôle crucial", "joue un rôle clé", "joue un rôle essentiel", "joue un rôle central", "un rôle essentiel", "un enjeu majeur", "dans un monde en constante évolution", "à l'ère du numérique", "permet de favoriser", "s'avère essentiel", "s'avère essentielle", "s'avère crucial", "une approche intégrée", "une approche holistique", "it is important to note", "plays a crucial role", "plays a key role", "delve", "in today's fast-paced world", "a testament to"],
+  // Connecteurs enseignés à l'école pour la dissertation : très courants chez les élèves,
+  // ils ne prouvent rien et pèsent très peu.
+  SCHOOL_CONNECTORS = ["tout d'abord", "par ailleurs", "en outre", "de plus,", "ainsi,", "néanmoins", "en conclusion", "en somme", "en résumé", "en définitive", "force est de constater", "furthermore", "moreover", "additionally", "in conclusion", "overall,", "in summary"],
   WORD = /[\p{L}’'-]+/gu;
+
+// Cherche des expressions entières : « en somme » ne doit pas être trouvé dans « nous en sommes ».
+const findPhrases = (text, list) => list.filter(ph => {
+  const esc = ph.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\p{L}\\d])${esc}(?![\\p{L}\\d])`, "u").test(text)
+});
 
 export function detectStyle(e) {
   const t = String(e || "").trim(),
-    n = t.toLowerCase(),
+    n = t.toLowerCase().replace(/’/g, "'"),
     s = n.match(WORD) || [],
     a = t.split(/(?<=[.!?…])\s+/).filter(e => (e.match(WORD) || []).length > 0),
     i = a.map(e => (e.match(WORD) || []).length),
     r = i.reduce((e, t) => e + t, 0) / (i.length || 1),
-    o = i.length >= 3 ? Math.sqrt(i.reduce((e, t) => e + (t - r) ** 2, 0) / i.length) / (r || 1) : null,
-    l = AI_PHRASES.filter(e => n.includes(e)),
+    // Régularité des phrases : jugée seulement à partir de 5 phrases.
+    o = i.length >= 5 ? Math.sqrt(i.reduce((e, t) => e + (t - r) ** 2, 0) / i.length) / (r || 1) : null,
+    l = findPhrases(n, AI_PHRASES),
+    sc = findPhrases(n, SCHOOL_CONNECTORS),
     c = s.length ? new Set(s).size / s.length : 0,
     d = [];
   let u = 0;
   const p = (e, t) => {
     u += e, d.push(t)
   };
-  return s.length >= 30 && (l.length && p(Math.min(36, 12 * l.length), `connecteurs et formules types : ${l.slice(0,4).join(", ")}`), null !== o && o < .35 && p(18, "phrases de longueur très régulière"), r > 22 && p(10, "phrases longues et denses"), /[—–]/.test(t) && p(8, "tirets longs"), /^\s*([-•*]|\d+[.)])\s/m.test(t) && p(10, "mise en forme en liste"), /^[A-ZÀ-Ý«"]/.test(t) && /[.!?…»"]$/.test(t) && !/\s[,.;:!?](?!\s)|[a-zà-ÿ]\.[a-zà-ÿ]/.test(t) && p(8, "typographie impeccable"), s.length >= 80 && c > .62 && p(10, "vocabulaire très varié")), {
+  return s.length >= 30 && (l.length && p(Math.min(45, 15 * l.length), `formules typiques des textes générés : ${l.slice(0,4).join(", ")}`), sc.length && p(Math.min(6, 2 * sc.length), `connecteurs scolaires (peu significatif seul) : ${sc.slice(0,4).join(", ")}`), null !== o && o < .25 && p(12, "phrases de longueur très régulière"), r > 22 && p(10, "phrases longues et denses"), /—/.test(t) && p(8, "tirets cadratins (—)"), /^\s*([-•*]|\d+[.)])\s/m.test(t) && p(10, "mise en forme en liste"), /^[A-ZÀ-Ý«"]/.test(t) && /[.!?…»"]$/.test(t) && !/\s[,.](?!\s)|[a-zà-ÿ]\.[a-zà-ÿ]/.test(t) && p(5, "typographie impeccable"), s.length >= 80 && c > .62 && p(10, "vocabulaire très varié")), {
     score: Math.min(100, u),
     signals: d,
     words: s.length,
