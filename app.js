@@ -1,3 +1,4 @@
+import { createQueue, syncList } from './queue-core.js?v1';
 const e = window.SAMA_CONFIG || {},
   t = !(!e.supabaseUrl || !e.supabaseAnonKey),
   {
@@ -201,48 +202,39 @@ async function saveQ(k, v) {
   localStorage.setItem("sama_" + k, JSON.stringify(v))
 }
 const T = () => SQ_Q;
-async function setQ(v) {
-  await saveQ("queue", v), SQ_Q = v
-}
+// Toutes les écritures de la file passent l'une après l'autre (voir queue-core.js) :
+// une réponse enregistrée pendant une synchronisation n'est plus écrasée.
+const QUEUE = createQueue(() => SQ_Q, async v => {
+    await saveQ("queue", v), SQ_Q = v
+  }),
+  REJQ = createQueue(() => SQ_REJ, async v => {
+    await saveQ("rejected", v), SQ_REJ = v
+  });
 let _ = !1;
-const isRej = e => /row-level security|violates|permission denied|not.?null|invalid input|volumineuse/i.test(e || "");
 async function A() {
   if (!s || _ || !navigator.onLine) return;
   const e = T().slice();
   if (!e.length) return H();
   _ = !0;
-  const done = new Set(),
-    rej = [];
-  for (const n of e) {
-    try {
-      await N(n)
-    } catch (t) {
-      isRej($(t)) && (rej.push({
-        ...n,
-        rejected_at: (new Date).toISOString(),
-        reason: $(t)
-      }), done.add(n.id));
-      continue
-    }
-    const {
-      error: t
-    } = await s.from("submissions").insert(n);
-    if (!t || "23505" === t.code) done.add(n.id);
-    else if (isRej(t.message)) rej.push({
-      ...n,
-      rejected_at: (new Date).toISOString(),
-      reason: t.message
-    }), done.add(n.id)
-  }
+  let r = {
+    sent: new Set,
+    rejected: []
+  };
   try {
-    if (rej.length) {
-      const v = SQ_REJ.concat(rej);
-      await saveQ("rejected", v), SQ_REJ = v
-    }
-    await setQ(T().filter(e => !done.has(e.id)))
-  } catch {}
-  _ = !1, H();
-  const ok = done.size - rej.length;
+    r = await syncList(e, {
+      upload: N,
+      insert: n => s.from("submissions").insert(n)
+    });
+    r.rejected.length && await REJQ.update(q => q.concat(r.rejected)), await QUEUE.removeIds(r.sent)
+  } catch {} finally {
+    _ = !1
+  }
+  H();
+  // Réponses arrivées pendant l'envoi : on les envoie tout de suite.
+  const vus = new Set(e.map(x => x.id));
+  T().some(x => !vus.has(x.id)) && setTimeout(A, 0);
+  const rej = r.rejected,
+    ok = r.sent.size - rej.length;
   ok > 0 && g(`${ok} réponse${ok > 1 ? "s" : ""} synchronisée${ok > 1 ? "s" : ""}`), rej.length && g(`${rej.length} réponse${rej.length > 1 ? "s" : ""} refusée${rej.length > 1 ? "s" : ""} par le serveur : ${rej.length > 1 ? "elles sont gardées" : "elle est gardée"} sur ce téléphone, voir le bandeau.`)
 }
 function dlRejected() {
@@ -783,9 +775,9 @@ const P = [
             enumerator: l,
             client_created_at: (new Date).toISOString()
           },
-          h = T().concat([c]);
+          h = c;
         try {
-          await setQ(h)
+          await QUEUE.add(h)
         } catch {
           return void g("Mémoire du téléphone pleine : reconnecte-toi au réseau pour envoyer les réponses en attente")
         }
