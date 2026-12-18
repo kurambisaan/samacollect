@@ -1,5 +1,6 @@
 import { createQueue, syncList } from './queue-core.js?v1';
 import { stats as K, outlierTest as le, trigrams as ie, jaccard as re, distanceMeters as oe, detectStyle as ae, WORD as se } from './analyse-core.js?v1';
+import { escapeHtml as l, randomId as p, isEmpty as h, safeName as y, TYPE_LABELS as x, PERSONAL_BY_DEFAULT as w, hasOptions as q, FIXED_CHOICES as M, CONDITION_LABELS as L, choicesOf as k, nextCode as S, newQuestion as C, isVisible as E } from './questions-core.js?v1';
 const e = window.SAMA_CONFIG || {},
   t = !(!e.supabaseUrl || !e.supabaseAnonKey),
   {
@@ -10,13 +11,6 @@ const e = window.SAMA_CONFIG || {},
   i = (e, t = document) => t.querySelector(e),
   r = (e, t = document) => [...t.querySelectorAll(e)],
   o = i("#app"),
-  l = e => String(e ?? "").replace(/[&<>"']/g, e => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  } [e])),
   c = e => Number(e).toLocaleString("fr-FR", {
     maximumFractionDigits: 2
   }),
@@ -28,7 +22,6 @@ const e = window.SAMA_CONFIG || {},
     minute: "2-digit"
   }) : "",
   u = e => e ? new Date(e).toLocaleDateString("fr-FR") : "",
-  p = () => Math.random().toString(36).slice(2, 10),
   m = {
     get(e, t) {
       try {
@@ -44,7 +37,6 @@ const e = window.SAMA_CONFIG || {},
       } catch {}
     }
   },
-  h = e => null == e || "" === e || Array.isArray(e) && !e.length,
   v = () => location.href.split("#")[0];
 
 function g(e) {
@@ -71,68 +63,9 @@ async function b(e, t, n = "text/csv;charset=utf-8") {
     URL.revokeObjectURL(s), a.remove()
   }, 500)
 }
-const y = e => (e || "donnees").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "").slice(0, 50) || "donnees",
-  $ = e => e && (e.message || e.error_description) || "Erreur inconnue",
-  x = {
-    text: "Texte court",
-    long: "Texte long",
-    number: "Nombre",
-    single: "Choix unique",
-    multi: "Choix multiples",
-    yesno: "Oui / Non",
-    rating: "Échelle 1 à 5",
-    date: "Date",
-    gps: "Position GPS",
-    photo: "Photo"
-  },
-  w = e => ["text", "long", "gps", "photo"].includes(e),
-  q = e => "single" === e || "multi" === e,
-  M = ["single", "yesno", "rating"],
-  L = {
-    eq: "est égal à",
-    neq: "est différent de",
-    gt: "est supérieur à",
-    lt: "est inférieur à",
-    answered: "a une réponse"
-  };
 
-function k(e) {
-  return "yesno" === e.type ? ["Oui", "Non"] : "rating" === e.type ? ["1", "2", "3", "4", "5"] : e.options || []
-}
+const $ = e => e && (e.message || e.error_description) || "Erreur inconnue";
 
-function S(e) {
-  let t = 0;
-  return e.forEach(e => {
-    const n = parseInt(String(e.code || "").replace(/\D/g, ""), 10);
-    n > t && (t = n)
-  }), "q" + (t + 1)
-}
-
-function C(e, t = "single") {
-  return {
-    id: p(),
-    code: S(e),
-    label: "",
-    hint: "",
-    type: t,
-    required: !1,
-    personal: w(t),
-    options: [],
-    min: null,
-    max: null,
-    showIf: null
-  }
-}
-
-function E(e, t) {
-  const n = e.showIf;
-  if (!n || !n.q) return !0;
-  const s = t[n.q];
-  if ("answered" === n.op) return !h(s);
-  if (h(s)) return !1;
-  const a = Array.isArray(s) ? s.map(String).includes(String(n.value)) : String(s) === String(n.value);
-  return "eq" === n.op ? a : "neq" === n.op ? !a : "gt" === n.op ? Number(s) > Number(n.value) : "lt" !== n.op || Number(s) < Number(n.value)
-}
 // File d'attente hors ligne : IndexedDB (plusieurs centaines de Mo) au lieu de localStorage (5 Mo).
 const QDB = (() => {
   let pr = null;
