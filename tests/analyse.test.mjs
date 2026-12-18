@@ -109,3 +109,33 @@ test('revue : la régularité des phrases n’est jugée qu’à partir de 5 phr
   const quatre = 'Le bois coûte vraiment très cher au grand marché central de Thiès cette année. '.repeat(4);
   assert.ok(!detectStyle(quatre).signals.some(s => s.includes('régulière')));
 });
+
+test('corpus : les phrases longues des rapports humains ne sont plus pénalisées', () => {
+  const rapport = "Au cours de la mission effectuée du 5 au 9 novembre 2012 dans la région de Kédougou, la délégation de la DEEG a rencontré les autorités administratives, les partenaires du programme conjoint et les groupements de femmes de Bandafassi, de Fongolimbi et de Salémata, afin de faire le point sur l'exécution des activités prévues dans le plan de travail annuel et sur les difficultés rencontrées par les bénéficiaires.";
+  const r = detectStyle(rapport);
+  assert.ok(!r.signals.some(s => s.includes('longues')));
+  assert.ok(r.score < 20, `score ${r.score}`);
+});
+
+test('corpus : la densité de vocabulaire fréquent chez les IA est signalée', () => {
+  const r = detectStyle(GENERE);
+  assert.ok(r.signals.some(s => s.startsWith('vocabulaire fréquent chez les IA')));
+  assert.ok(!detectStyle(ELEVE).signals.some(s => s.startsWith('vocabulaire fréquent')), 'pas chez l’élève');
+});
+
+// Réponse de Google en mode IA copiée-collée (envoyée par Ku, décembre 2026).
+const COLLE_GOOGLE = `La fusillade (ou massacre) de Thiaroye a eu lieu le 1er décembre 1944 au camp militaire de Thiaroye, à une quinzaine de kilomètres de Dakar, au Sénégal : l'armée coloniale française a ouvert le feu sur des tirailleurs africains démobilisés de la Seconde Guerre mondiale qui réclamaient leurs arriérés de solde et primes de captivité. Pour un aperçu complet, consultez [Wikipédia](https://www.google.com/goto?url=CAESagHE). [[1](https://www.google.com/goto?url=CAESag), [2](https://www.google.com/goto?url=CAESpw)]
+
+Si tu veux creuser un angle précis, dis-moi ce qui t'intéresse le plus :`;
+
+test('copier-coller depuis un assistant IA : traces repérées, verdict « fortement automatique »', () => {
+  const r = detectStyle(COLLE_GOOGLE);
+  assert.ok(r.score >= 60, `score ${r.score}`);
+  assert.ok(r.signals.some(s => s.startsWith('traces de copier-coller')));
+});
+
+test('traces de copier-coller : pas de fausse alerte sur un mémoire ou un courriel humain', () => {
+  const memoire = "Plusieurs études ont montré que la consommation de bois-énergie augmente avec la taille du ménage [1, 2]. Selon le rapport du PROGEDE de 2008, les femmes consacrent en moyenne deux heures par jour à la collecte du bois [3]. Ces résultats rejoignent ceux observés dans la région de Kaolack par Cissokho en 2014 [4, 5].";
+  const courriel = "Bonjour Madame Thiam, je vous transmets le rapport de la réunion de jeudi dernier avec les enseignants de Mbour. N'hésitez pas à me contacter si vous avez des questions, je vous répondrai dès mon retour au bureau lundi. Voici le programme : accueil à 9 h, travaux de groupe à 10 h, restitution à midi.";
+  for (const t of [memoire, courriel]) assert.ok(!detectStyle(t).signals.some(s => s.startsWith('traces')), t.slice(0, 40));
+});

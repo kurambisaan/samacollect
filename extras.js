@@ -1,5 +1,5 @@
 // SamaCollect — pages complémentaires : confidentialité et tableau de bord administrateur
-import { detectStyle, WORD } from './analyse-core.js?v2';
+import { detectStyle, WORD } from './analyse-core.js?v4';
 const CFG = window.SAMA_CONFIG || {};
 const CONTACT = 'kurambisaan@gmail.com'; // adresse de contact à afficher sur la page de confidentialité (laisser vide pour la masquer)
 const { createClient } = CFG.supabaseUrl
@@ -104,6 +104,8 @@ function analyseText(text) {
   let verdict;
   if (long) verdict = part >= 50 ? ['Style fortement automatique', 'd'] : part >= 20 ? ['À examiner : au-dessus du seuil', 'w'] : ['Conforme : sous le seuil de 20 %', ''];
   else verdict = all.score >= 60 ? ['Style fortement automatique', 'd'] : all.score >= 35 ? ['Style partiellement automatique', 'w'] : ['Style humain', ''];
+  // Traces de copier-coller depuis un assistant IA : signal très fiable, il prime sur le reste.
+  if (all.words >= 30 && all.signals.some(x => x.startsWith('traces de copier-coller'))) verdict = ['Copier-coller d’un assistant IA probable', 'd'];
   return { all, paras, flagged, dups, long, part, mean, verdict };
 }
 function renderVerify(text) {
@@ -116,6 +118,7 @@ function renderVerify(text) {
       ${a.long ? kpi('Seuil de tolérance', '20 % des paragraphes') : ''}
       ${a.long ? kpi('Indice moyen par paragraphe', `${a.mean} / 100`) : kpi('Paragraphes concernés', a.paras.length ? a.part + ' %' : '–')}
       <div class="kpi"><span class="muted">Verdict</span><b style="font-size:15px"><span class="chip ${a.verdict[1]}">${a.verdict[0]}</span></b></div></div>
+    ${a.long && a.all.signals.some(x => x.startsWith('traces')) ? `<div class="note"><b>${esc(a.all.signals.find(x => x.startsWith('traces')))}</b></div>` : ''}
     ${a.dups.length ? `<div class="note"><b>Paragraphes en double :</b> ${a.dups.map(([x, y]) => `§ ${x} et § ${y}`).join(' ; ')}. Le même texte apparaît plusieurs fois dans le document.</div>` : ''}
     <div class="card"><h3>Indicateurs</h3>
       <div class="stats"><div>Mots<b>${nf(a.all.words)}</b></div><div>Paragraphes analysés<b>${a.paras.length}</b></div><div>Mots / phrase<b>${a.all.mean.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</b></div><div>Richesse lexicale<b>${Math.round(a.all.ttr * 100)} %</b></div></div>

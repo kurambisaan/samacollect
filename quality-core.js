@@ -3,7 +3,7 @@
 // doublon, saisie trop rapide, texte collé, style automatique, texte repris d'une autre fiche,
 // notes identiques, valeur atypique, non-réponses, horaire inhabituel, GPS imprécis ou répété.
 // Niveau : « ok » (80 et plus), « check » (55 à 79), « bad » (moins de 55).
-import { stats as K, outlierTest as le, trigrams as ie, jaccard as re, distanceMeters as oe, detectStyle as ae } from './analyse-core.js?v2';
+import { stats as K, outlierTest as le, trigrams as ie, jaccard as re, distanceMeters as oe, detectStyle as ae } from './analyse-core.js?v4';
 import { isEmpty as h, isVisible as E } from './questions-core.js?v1';
 
 const c = e => Number(e).toLocaleString("fr-FR", {
