@@ -115,3 +115,11 @@ test('les réponses importées se ré-exportent en CSV', () => {
   const csv = toCsv(r.form.questions, r.submissions.map((s, i) => ({ id: 'r' + i, ...s })), { useCodes: true, withEnum: true });
   assert.equal(csv.split('\r\n').length, 7);
 });
+
+test('fichier sans les heures : ni durée ni horaire inventés', () => {
+  const rows = ROWS.map((r, i) => i ? ['2026-11-02', '2026-11-02', ...r.slice(2)] : r), r = convert(rows);
+  assert.equal(r.report.noHours, true);
+  assert.equal(r.submissions[0].answers._meta.t, undefined);
+  assert.equal(r.submissions[0].client_created_at, '2026-11-02T12:00:00.000Z');
+  assert.equal(convert(ROWS).report.noHours, false);
+});

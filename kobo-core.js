@@ -203,11 +203,17 @@ export function convert(rows, opt = {}) {
   });
   if (!questions.length) throw new Error('aucune question reconnue');
 
-  const s = at('start'), e = at('end'), sent = at('_submission_time');
+  // Un fichier réenregistré (Excel, CSV) peut perdre les heures et ne garder que les jours :
+  // dans ce cas on ne calcule ni durée ni horaire, pour ne pas créer de fausses alertes.
+  const withHours = i => i >= 0 && data.some(r => { const t = time(r[i]); return t != null && t % 86400000 !== 0; }) ? i : -1;
+  const s = withHours(at('start')), e = withHours(at('end')), sent = withHours(at('_submission_time'));
+  const dayCol = [at('end'), at('start'), at('_submission_time'), at('today')].find(i => i >= 0 && data.some(r => time(r[i]) != null)) ?? -1;
+  report.noHours = s < 0 || e < 0;
   const submissions = data.map(r => {
     const answers = {};
     questions.forEach((q, k) => { const v = fill[k](r); if (v != null) answers[q.id] = v; });
-    const t0 = time(r[s]), t1 = time(r[e]), when = t1 ?? t0 ?? time(r[sent]);
+    const t0 = time(r[s]), t1 = time(r[e]), d = time(r[dayCol]),
+      when = t1 ?? t0 ?? time(r[sent]) ?? (d != null ? d - d % 86400000 + 43200000 : null); // jour seul : midi
     answers._meta = t0 != null && t1 != null && t1 >= t0 ? { t: Math.round((t1 - t0) / 1000), src: 'kobo' } : { src: 'kobo' };
     return { answers, enumerator: en >= 0 && r[en] != null ? String(r[en]).slice(0, 100) : '', client_created_at: when != null ? new Date(when).toISOString() : null };
   });
