@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { readXlsx, readCsv, readJson, convert, titleFromFile } from '../kobo-core.js';
+import { readXlsx, readCsv, readJson, readFile, convert, titleFromFile } from '../kobo-core.js';
 import { clean } from '../import-rules.js';
 import { toCsv } from '../export-core.js';
 
@@ -73,8 +73,9 @@ test('signale un JSON incomplet et les groupes répétés', () => {
   assert.equal(r.partial, 200); assert.deepEqual(r.otherSheets, ['membres']);
 });
 
-test('refuse un fichier qui ne vient pas de Kobo', () => {
-  assert.throws(() => convert([['nom', 'age'], ['A', 3]]), /export Kobo/);
+test('refuse un fichier sans réponses', () => {
+  assert.throws(() => convert([['nom', 'age']]), /aucune réponse/);
+  assert.throws(() => convert([]), /aucun tableau/);
   assert.throws(() => convert([['_id', 'age']]), /aucune réponse/);
   assert.throws(() => readJson({ form: {} }), /aucune réponse Kobo/);
 });
@@ -122,4 +123,61 @@ test('fichier sans les heures : ni durée ni horaire inventés', () => {
   assert.equal(r.submissions[0].answers._meta.t, undefined);
   assert.equal(r.submissions[0].client_created_at, '2026-11-02T12:00:00.000Z');
   assert.equal(convert(ROWS).report.noHours, false);
+});
+
+// ---------- Tableaux ordinaires (sans Kobo) ----------
+const CSV = ['Enquête marché;;;;;;', ';;;;;;', 'Date;Âge;Revenu (F);Quartier;Combustibles;Téléphone;Commentaire',
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `${String(i + 10)}/11/2026;${20 + i};${i} 500,5;${i % 2 ? 'Grand Thiès' : 'Dixième'};${i % 3 ? 'Bois, Gaz' : 'Gaz'};77 123 45 0${i};Remarque libre ${i}`),
+  'Total;;40 500;;;;'].join('\r\n');
+
+test('importe un tableau CSV ordinaire', () => {
+  const r = convert(readCsv(CSV).rows, { title: 'Marché' }), q = byCode(r), a = r.submissions[0].answers;
+  assert.equal(r.report.kobo, false);
+  assert.equal(r.submissions.length, 9);
+  assert.deepEqual([r.report.skippedTop, r.report.totals, r.report.dateColumn], [1, 1, 'Date']);
+  assert.deepEqual(Object.fromEntries(Object.entries(q).map(([k, v]) => [k, v.type])),
+    { date: 'date', age: 'number', revenu_f: 'number', quartier: 'single', combustibles: 'multi', telephone: 'text', commentaire: 'text' });
+  assert.equal(q.revenu_f.label, 'Revenu (F)');
+  assert.equal(a[q.revenu_f.id], 1500.5);
+  assert.equal(a[q.date.id], '2026-11-11');
+  assert.deepEqual(a[q.combustibles.id], ['Bois', 'Gaz']);
+  assert.equal(q.telephone.personal, true);
+  assert.equal(r.submissions[0].client_created_at, '2026-11-11T12:00:00.000Z');
+  assert.deepEqual(clean(r.form).questions, r.form.questions);
+});
+
+test('tableau : reconnaît un numéro de téléphone même sous un autre titre', () => {
+  const q = byCode(convert([['Contact', 'Age'], [771234567, 20], [781234567, 30], [701234567, 40]]));
+  assert.equal(q.contact.type, 'text'); assert.equal(q.contact.personal, true);
+});
+
+test('tableau : signale du texte dans une colonne de nombres', () => {
+  const rows = [['Age', 'Sexe'], ...[21, 22, 23, 24, 25, 26, 27, 28, 29].map(n => [n, n % 2 ? 'F' : 'H']), ['ne sait pas', 'F']];
+  assert.deepEqual(convert(rows).report.mixed, ['Age (« ne sait pas »)']);
+});
+
+test('tableau : « / » dans un titre de colonne n’est pas un groupe Kobo', () => {
+  const r = convert([['Eau/électricité', 'Eau/puits'], [1, 0], [0, 1]]);
+  assert.deepEqual(r.form.questions.map(q => q.label), ['Eau/électricité', 'Eau/puits']);
+});
+
+test('tableau : dates au format américain reconnues quand c’est certain', () => {
+  const r = convert([['Date', 'x'], ['11/02/2026', 1], ['11/25/2026', 2]]);
+  assert.equal(r.submissions[1].answers.k1, '2026-11-25'); assert.equal(r.submissions[0].answers.k1, '2026-11-02');
+});
+
+test('lit un CSV enregistré par Excel sous Windows (accents)', async () => {
+  const b = Buffer.from('Âge;Région\r\n30;Thiès\r\n', 'latin1');
+  const { rows } = await readFile('x.csv', b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
+  assert.deepEqual(rows, [['Âge', 'Région'], ['30', 'Thiès']]);
+  await assert.rejects(readFile('x.xls', new ArrayBuffer(4)), /\.xlsx/);
+});
+
+test('un CSV exporté par SamaCollect se ré-importe', () => {
+  const q = [{ id: 'a', code: 'age', label: 'Âge', type: 'number' }, { id: 'm', code: 'comb', label: 'Combustibles', type: 'multi', options: ['Bois', 'Gaz'] }];
+  const subs = [1, 2, 3, 4, 5, 6].map(i => ({ id: `00000000-0000-4000-8000-00000000000${i}`, client_created_at: `2026-11-0${i}T10:00:00.000Z`, answers: { a: 20.5 + i, m: i % 2 ? ['Bois', 'Gaz'] : ['Gaz'] } }));
+  const r = convert(readCsv(toCsv(q, subs, { useCodes: false, withEnum: false })).rows), c = byCode(r);
+  assert.equal(r.submissions[0].answers[c.age.id], 21.5);
+  assert.deepEqual(r.submissions[0].answers[c.combustibles.id], ['Bois', 'Gaz']);
+  assert.ok(!c.id);
 });
