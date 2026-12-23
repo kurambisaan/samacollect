@@ -1,6 +1,6 @@
 // SamaCollect — bouton « Importer Kobo » dans « Mes formulaires » (Excel, CSV ou JSON de KoboToolbox).
 // La lecture du fichier se fait sur l'appareil (voir kobo-core.js) ; rien n'est envoyé avant la confirmation.
-import { readFile, convert, titleFromFile } from './kobo-core.js?v1';
+import { readFile, convert, titleFromFile } from './kobo-core.js?v2';
 import { escapeHtml, TYPE_LABELS } from './questions-core.js?v1';
 const CFG = window.SAMA_CONFIG || {};
 const { createClient } = CFG.supabaseUrl
@@ -52,6 +52,7 @@ function preview(rows, otherSheets, partial, title) {
   const esc = escapeHtml, notes = [];
   if (report.enumerator) notes.push(`La colonne « ${esc(report.enumerator)} » devient le nom de l’enquêteur.`);
   if (report.empty.length) notes.push(`${pl(report.empty.length, 'colonne')} sans aucune réponse, non ${report.empty.length > 1 ? 'reprises' : 'reprise'} : ${esc(report.empty.join(', '))}.`);
+  if (report.noHours) notes.push('Ce fichier ne contient pas les heures de début et de fin : la durée des entretiens ne sera pas contrôlée. Pour l’avoir, utilise l’export Kobo d’origine.');
   if (otherSheets.length) notes.push(`<b>Attention :</b> les groupes répétés ne sont pas repris (${esc(otherSheets.join(', '))}).`);
   if (partial) notes.push('<b>Attention :</b> ce fichier JSON ne contient qu’une partie des réponses (il y a une page suivante).');
   notes.push('Les intitulés viennent du fichier : tu peux les corriger ensuite avec « Modifier ».');

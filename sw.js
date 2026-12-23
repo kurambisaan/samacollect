@@ -1,8 +1,8 @@
 // SamaCollect — service worker (fonctionnement hors ligne)
-const CACHE = "samacollect-v19";
+const CACHE = "samacollect-v20";
 // Fichiers chargés par index.html, avec exactement les mêmes adresses (?v inclus)
 const PRECACHE = [
-  "./", "./index.html", "./config.js", "./app.js?v17", "./quality-core.js?v3", "./export-core.js?v1", "./queue-core.js?v1", "./analyse-core.js?v4", "./questions-core.js?v1", "./import.js?v3", "./import-rules.js?v1", "./kobo-import.js?v1", "./kobo-core.js?v1", "./backup.js?v1", "./backup-core.js?v1", "./extras.js?v6",
+  "./", "./index.html", "./config.js", "./app.js?v17", "./quality-core.js?v3", "./export-core.js?v1", "./queue-core.js?v1", "./analyse-core.js?v4", "./questions-core.js?v1", "./import.js?v3", "./import-rules.js?v1", "./kobo-import.js?v2", "./kobo-core.js?v2", "./backup.js?v1", "./backup-core.js?v1", "./extras.js?v6",
   "./styles.css?v4", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"
 ];
 const CDN = ["cdn.jsdelivr.net", "unpkg.com", "esm.sh", "fonts.googleapis.com", "fonts.gstatic.com"];
