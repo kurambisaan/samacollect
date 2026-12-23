@@ -16,6 +16,7 @@ L'application fonctionne dans un navigateur, sur ordinateur ou sur téléphone. 
 - **Partager** un questionnaire par lien, par WhatsApp ou par QR code. Les répondants n'ont pas besoin de créer de compte.
 - **Analyser** les réponses immédiatement, contrôler la qualité des fiches et **exporter en CSV** (pour R, SPSS ou Excel).
 - **Importer** un questionnaire au format JSON (bouton « Importer » dans « Mes formulaires »).
+- **Importer une enquête KoboToolbox** : questions et réponses, depuis un export Excel, CSV ou JSON (bouton « Importer Kobo »). Les fiches sans consentement sont écartées, et rien n'est envoyé avant la confirmation.
 - **Tout sauvegarder** : un seul fichier JSON avec tous ses formulaires et toutes leurs réponses, à garder sur son ordinateur (les photos ne sont pas incluses).
 - **Publier des données ouvertes** sous licence CC BY 4.0, **sans les données personnelles** (les questions marquées « personnelles » sont retirées automatiquement).
 - **YAAKOBIND?** : un détecteur de style automatique, qui fonctionne entièrement dans le navigateur.
@@ -34,6 +35,8 @@ L'application fonctionne dans un navigateur, sur ordinateur ou sur téléphone. 
 | `extras.js` | Confidentialité, administration, détecteur YAAKOBIND? |
 | `import.js` | Bouton « Importer » (questionnaires au format JSON) |
 | `import-rules.js` | Règles de validation d'un questionnaire importé |
+| `kobo-import.js` | Bouton « Importer Kobo » et écran de vérification |
+| `kobo-core.js` | Lecture des exports KoboToolbox (Excel, CSV, JSON) |
 | `backup.js`, `backup-core.js` | Bouton « Tout sauvegarder » |
 | `demo.js` | Mode démonstration : base de données simulée dans le navigateur |
 | `config.js` | Adresse et clé publique de la base Supabase |
@@ -158,6 +161,7 @@ Le dépôt contient un agent GitHub Copilot, **assistant-enquete**. Sur https://
 Les tests vérifient que :
 
 - l'import de questionnaires JSON accepte les bons fichiers et refuse les mauvais (types inconnus, identifiants en double…) ;
+- l'import KoboToolbox reconnaît les types de questions, les choix multiples et les données personnelles ;
 - le modèle « marchés publics » fourni s'importe sans erreur ;
 - le fonctionnement hors ligne (`sw.js`) met bien en cache les bonnes versions des fichiers.
 
