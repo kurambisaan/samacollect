@@ -1,6 +1,6 @@
-// SamaCollect — bouton « Importer Kobo » dans « Mes formulaires » (Excel, CSV ou JSON de KoboToolbox).
+// SamaCollect — bouton « Importer des réponses » dans « Mes formulaires » : export KoboToolbox ou tout tableau Excel / CSV.
 // La lecture du fichier se fait sur l'appareil (voir kobo-core.js) ; rien n'est envoyé avant la confirmation.
-import { readFile, convert, titleFromFile } from './kobo-core.js?v2';
+import { readFile, convert, titleFromFile } from './kobo-core.js?v3';
 import { escapeHtml, TYPE_LABELS } from './questions-core.js?v1';
 const CFG = window.SAMA_CONFIG || {};
 const { createClient } = CFG.supabaseUrl
@@ -53,10 +53,17 @@ function preview(rows, otherSheets, partial, title) {
   if (report.enumerator) notes.push(`La colonne « ${esc(report.enumerator)} » devient le nom de l’enquêteur.`);
   if (report.empty.length) notes.push(`${pl(report.empty.length, 'colonne')} sans aucune réponse, non ${report.empty.length > 1 ? 'reprises' : 'reprise'} : ${esc(report.empty.join(', '))}.`);
   if (report.noHours) notes.push('Ce fichier ne contient pas les heures de début et de fin : la durée des entretiens ne sera pas contrôlée. Pour l’avoir, utilise l’export Kobo d’origine.');
-  if (otherSheets.length) notes.push(`<b>Attention :</b> les groupes répétés ne sont pas repris (${esc(otherSheets.join(', '))}).`);
+  if (otherSheets.length) notes.push(report.kobo ? `<b>Attention :</b> les groupes répétés ne sont pas repris (${esc(otherSheets.join(', '))}).` : `<b>Attention :</b> seule la première feuille est importée, pas : ${esc(otherSheets.join(', '))}.`);
+  if (!report.kobo) {
+    if (report.skippedTop) notes.push(`${pl(report.skippedTop, 'ligne')} au-dessus des titres de colonnes, non ${report.skippedTop > 1 ? 'reprises' : 'reprise'}.`);
+    if (report.totals) notes.push(`${pl(report.totals, 'ligne')} de total, non ${report.totals > 1 ? 'reprises' : 'reprise'}.`);
+    if (report.mixed.length) notes.push(`<b>À vérifier :</b> du texte se trouve dans des colonnes de nombres, gardées en texte ou en choix : ${esc(report.mixed.join(', '))}.`);
+    notes.push(report.dateColumn ? `La date des réponses vient de la colonne « ${esc(report.dateColumn)} ».` : 'Aucune colonne de date reconnue : les réponses porteront la date d’aujourd’hui.');
+  }
   if (partial) notes.push('<b>Attention :</b> ce fichier JSON ne contient qu’une partie des réponses (il y a une page suivante).');
   notes.push('Les intitulés viennent du fichier : tu peux les corriger ensuite avec « Modifier ».');
-  d.innerHTML = `<h2>Importer depuis Kobo</h2>
+  d.innerHTML = `<h2>${report.kobo ? 'Importer depuis Kobo' : 'Importer un tableau'}</h2>
+    ${report.kobo ? '' : '<p class="muted">Une ligne par réponse, une colonne par question. Vérifie que les nombres ci-dessous correspondent à ton fichier.</p>'}
     <label class="f" for="koT">Titre</label><input type="text" id="koT" maxlength="200" value="${esc(form.title)}">
     <p><b id="koN"></b> et <b>${pl(form.questions.length, 'question')}</b></p>
     <p class="muted">${Object.entries(types).map(([t, n]) => `${esc(TYPE_LABELS[t])} : ${n}`).join(' · ')}</p>
@@ -77,7 +84,7 @@ function preview(rows, otherSheets, partial, title) {
     busy = true; ok.disabled = $('#koNo').disabled = true; if (box) box.disabled = true;
     try {
       const id = await save({ ...res.form, title: $('#koT').value.trim() || form.title }, res.submissions, k => { ok.textContent = `${k} / ${n}`; });
-      d.close(); say(`${pl(n, 'réponse')} ${n > 1 ? 'importées' : 'importée'} depuis Kobo`);
+      d.close(); say(`${pl(n, 'réponse')} ${n > 1 ? 'importées' : 'importée'}`);
       location.hash = `#/resultats/${id}/qualite`;
     } catch (e) {
       busy = false; ok.disabled = $('#koNo').disabled = false; if (box) box.disabled = false; ok.textContent = 'Importer';
@@ -90,9 +97,9 @@ function preview(rows, otherSheets, partial, title) {
 function addButton() {
   if (location.hash !== '#/formulaires' || document.getElementById('impK')) return;
   const anchor = document.getElementById('impF') || document.getElementById('tplF') || document.getElementById('newF'); if (!anchor) return;
-  const btn = document.createElement('button'); btn.id = 'impK'; btn.textContent = 'Importer Kobo';
-  btn.title = 'Importer les réponses d’une enquête KoboToolbox (.xlsx, .csv ou .json)';
-  const input = Object.assign(document.createElement('input'), { type: 'file', id: 'impKf', accept: '.xlsx,.csv,.json' });
+  const btn = document.createElement('button'); btn.id = 'impK'; btn.textContent = 'Importer des réponses';
+  btn.title = 'Importer les réponses d’une enquête : export KoboToolbox, tableau Excel (.xlsx) ou CSV';
+  const input = Object.assign(document.createElement('input'), { type: 'file', id: 'impKf', accept: '.xlsx,.xls,.csv,.json' });
   input.style.display = 'none';
   btn.onclick = () => input.click();
   input.onchange = async () => {
